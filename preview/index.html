@@ -62,32 +62,15 @@
   tbody tr:last-child{border-bottom:none;}
   td{padding:8px 16px; font-variant-numeric: tabular-nums;}
   .tablewrap{border:1px solid var(--hairline); border-radius:12px; overflow:hidden; background:var(--surface);}
-  .pill{border-radius:999px; padding:2px 8px; font-size:12px; font-weight:500;}
-  .pill-in{background:rgba(42,120,214,0.1); color:var(--blue);}
-  .pill-out{background:rgba(227,73,72,0.1); color:var(--red);}
+  .empty{padding:32px 16px; text-align:center; color:var(--ink-muted); font-size:13px;}
   .badge{border-radius:999px; padding:2px 8px; font-size:12px; font-weight:500;}
-  .badge-pend{background:rgba(237,161,0,0.15); color:#8a5f00;}
-  .badge-review{background:rgba(235,104,52,0.12); color:var(--orange);}
-  .badge-ok{background:rgba(12,163,12,0.1); color:var(--good);}
   .toolbar{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:16px;
     background:var(--surface); border:1px solid var(--hairline); border-radius:12px; padding:14px;}
   .btn{background:var(--blue); color:#fff; border:none; border-radius:6px; padding:8px 14px;
     font-size:13px; font-weight:500; cursor:default;}
   input, select.mock{border:1px solid var(--hairline); border-radius:6px; padding:8px 10px; font-size:13px;}
-  .facturas-list{display:flex; flex-direction:column; gap:12px;}
-  .factura-card{background:var(--surface); border:1px solid var(--hairline); border-radius:12px; padding:14px 16px;
-    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;}
-  .factura-left{display:flex; align-items:center; gap:12px; font-size:14px;}
-  .factura-muted{font-size:12px; color:var(--ink-muted);}
-  .factura-right{display:flex; align-items:center; gap:14px; font-size:13px;}
   .link{color:var(--blue); font-size:12px; font-weight:500; text-decoration:none;}
   .prod-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px;}
-  .prod-card{background:var(--surface); border:1px solid var(--hairline); border-radius:12px; padding:16px;}
-  .prod-card .name{font-weight:500; margin:0;}
-  .prod-card .unit{font-size:12px; color:var(--ink-muted); margin:2px 0 0 0;}
-  .prod-card .cost{font-size:22px; font-weight:600; margin:10px 0 0 0;}
-  .prod-card .costlabel{font-size:12px; color:var(--ink-muted); margin:0;}
-  .section-gap{margin-top:24px;}
   .note{background:#fff8e6; border:1px solid #f0e0b0; border-radius:8px; padding:10px 14px; font-size:13px; color:#6b5200; margin-bottom:16px;}
   .chart-legend{display:flex; gap:16px; font-size:12px; color:var(--ink-secondary); margin-top:6px;}
   .legend-dot{display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:5px;}
@@ -97,7 +80,7 @@
 </head>
 <body>
 
-<div class="previewbar">Vista previa estática (mockup con datos de ejemplo) — así se va a ver la app real una vez desplegada · <b>Gestión Empresa</b></div>
+<div class="previewbar">Vista previa estática (sin datos de ejemplo) — así arranca la app real con tu empresa · <b>Gestión Empresa</b></div>
 
 <div class="layout">
   <aside class="sidebar">
@@ -109,13 +92,15 @@
       <button class="navlink" onclick="showPage('gastos', this)">Gastos fijos</button>
       <button class="navlink" onclick="showPage('insumos', this)">Insumos</button>
       <button class="navlink" onclick="showPage('productos', this)">Productos y costos</button>
+      <button class="navlink" onclick="showPage('produccion', this)">Producción y stock</button>
+      <button class="navlink" onclick="showPage('ventas', this)">Ventas</button>
     </div>
     <div class="logout">Cerrar sesión</div>
   </aside>
 
   <div class="main">
     <header class="topbar">
-      <select class="switcher"><option>Mariscos del Sur SpA</option><option>Otra empresa...</option></select>
+      <select class="switcher"><option>Gastronomic SPA</option><option>+ Nueva empresa...</option></select>
       <a class="newco" href="#">+ Nueva empresa</a>
     </header>
 
@@ -123,14 +108,21 @@
 
       <!-- DASHBOARD -->
       <section class="page active" id="page-dashboard">
-        <h1 class="title">Panel — Mariscos del Sur SpA</h1>
+        <h1 class="title">Panel — Gastronomic SPA</h1>
         <p class="subtitle">Resumen del mes actual y evolución de los últimos 12 meses</p>
 
         <div class="grid4">
-          <div class="card"><p class="stat-label">Facturación mes actual</p><p class="stat-value">$4.280.000</p></div>
-          <div class="card"><p class="stat-label">Gastos mes actual</p><p class="stat-value">$2.910.000</p></div>
-          <div class="card"><p class="stat-label">Ganancia mes actual</p><p class="stat-value good">$1.370.000</p></div>
-          <div class="card"><p class="stat-label">Facturas por revisar</p><p class="stat-value">3</p></div>
+          <div class="card"><p class="stat-label">Facturación mes actual</p><p class="stat-value">$0</p></div>
+          <div class="card"><p class="stat-label">Gastos mes actual</p><p class="stat-value">$0</p></div>
+          <div class="card"><p class="stat-label">Ganancia mes actual</p><p class="stat-value">$0</p></div>
+          <div class="card"><p class="stat-label">Facturas por revisar</p><p class="stat-value">0</p></div>
+        </div>
+
+        <p style="font-size:12px; color:var(--ink-muted); margin:0 0 10px 0;">Líquido: acumulado histórico de todo lo vendido. Invertido: valor a costo del stock que todavía no se vendió.</p>
+        <div class="grid4" style="grid-template-columns:repeat(3,1fr);">
+          <div class="card"><p class="stat-label">Capital líquido (vendido)</p><p class="stat-value">$0</p></div>
+          <div class="card"><p class="stat-label">Capital invertido (stock)</p><p class="stat-value">$0</p></div>
+          <div class="card"><p class="stat-label">Capital total</p><p class="stat-value">$0</p></div>
         </div>
 
         <div class="card">
@@ -140,13 +132,14 @@
             <span><span class="legend-dot" style="background:var(--blue)"></span>Ingresos</span>
             <span><span class="legend-dot" style="background:var(--red)"></span>Egresos</span>
           </div>
+          <p style="font-size:12px; color:var(--ink-muted); text-align:center; margin-top:8px;">Todavía no hay movimientos este año — el gráfico se va a ir llenando con lo que cargues desde este mes.</p>
         </div>
       </section>
 
       <!-- MOVIMIENTOS -->
       <section class="page" id="page-movimientos">
         <h1 class="title">Movimientos</h1>
-        <p class="subtitle">Ingresos y egresos de Mariscos del Sur SpA</p>
+        <p class="subtitle">Ingresos y egresos de Gastronomic SPA</p>
 
         <div class="toolbar">
           <select class="mock"><option>Ingreso</option></select>
@@ -161,11 +154,7 @@
           <table>
             <thead><tr><th>Fecha</th><th>Tipo</th><th>Categoría</th><th>Descripción</th><th class="right">Monto</th><th></th></tr></thead>
             <tbody>
-              <tr><td>17/07/2026</td><td><span class="pill pill-in">ingreso</span></td><td>ventas</td><td>Venta feria Coquimbo</td><td class="right">$620.000</td><td></td></tr>
-              <tr><td>15/07/2026</td><td><span class="pill pill-out">egreso</span></td><td>compra materia prima</td><td>Machas Jerko</td><td class="right">$340.000</td><td></td></tr>
-              <tr><td>14/07/2026</td><td><span class="pill pill-out">egreso</span></td><td>sueldos</td><td>Pago quincena</td><td class="right">$520.000</td><td></td></tr>
-              <tr><td>12/07/2026</td><td><span class="pill pill-in">ingreso</span></td><td>ventas</td><td>Restaurante El Muelle</td><td class="right">$980.000</td><td></td></tr>
-              <tr><td>10/07/2026</td><td><span class="pill pill-out">egreso</span></td><td>transporte</td><td>Envío Romani Bus</td><td class="right">$45.000</td><td></td></tr>
+              <tr><td colspan="6" class="empty">Todavía no hay movimientos registrados.</td></tr>
             </tbody>
           </table>
         </div>
@@ -182,38 +171,15 @@
           <button class="btn">Subir factura</button>
         </div>
 
-        <div class="facturas-list">
-          <div class="factura-card">
-            <div class="factura-left">
-              <span class="badge badge-review">Revisar datos</span>
-              <b>Jerko Mariscos Ltda.</b>
-              <span class="factura-muted">Compra · 16/07/2026</span>
-            </div>
-            <div class="factura-right"><b>$1.645.000</b><a class="link" href="#">Ver archivo</a><a class="link" href="#">Editar</a></div>
-          </div>
-          <div class="factura-card">
-            <div class="factura-left">
-              <span class="badge badge-ok">Confirmada</span>
-              <b>Restaurante El Muelle</b>
-              <span class="factura-muted">Venta · 12/07/2026</span>
-            </div>
-            <div class="factura-right"><b>$980.000</b><a class="link" href="#">Ver archivo</a><a class="link" href="#">Editar</a></div>
-          </div>
-          <div class="factura-card">
-            <div class="factura-left">
-              <span class="badge badge-pend">Pendiente</span>
-              <b>Sin proveedor/cliente</b>
-              <span class="factura-muted">Compra · -</span>
-            </div>
-            <div class="factura-right"><b>$0</b><a class="link" href="#">Ver archivo</a><a class="link" href="#">Editar</a></div>
-          </div>
+        <div class="tablewrap">
+          <p class="empty">Todavía no subiste ninguna factura.</p>
         </div>
       </section>
 
       <!-- GASTOS FIJOS -->
       <section class="page" id="page-gastos">
         <h1 class="title">Gastos fijos</h1>
-        <p class="subtitle">Luz, agua, arriendo y otros costos recurrentes. Total mensual estimado: <b>$780.000</b></p>
+        <p class="subtitle">Luz, agua, arriendo y otros costos recurrentes. Total mensual estimado: <b>$0</b></p>
 
         <div class="toolbar">
           <input placeholder="Ej: Luz, Agua, Arriendo" style="width:180px" />
@@ -227,10 +193,7 @@
           <table>
             <thead><tr><th>Nombre</th><th>Categoría</th><th>Frecuencia</th><th class="right">Monto estimado</th><th></th></tr></thead>
             <tbody>
-              <tr><td><b>Luz</b></td><td>servicios básicos</td><td>mensual</td><td class="right">$180.000</td><td style="text-align:right"><a class="link" href="#">Registrar pago del mes</a></td></tr>
-              <tr><td><b>Agua</b></td><td>servicios básicos</td><td>mensual</td><td class="right">$95.000</td><td style="text-align:right"><a class="link" href="#">Registrar pago del mes</a></td></tr>
-              <tr><td><b>Arriendo local</b></td><td>arriendo</td><td>mensual</td><td class="right">$450.000</td><td style="text-align:right"><a class="link" href="#">Registrar pago del mes</a></td></tr>
-              <tr><td><b>Patente comercial</b></td><td>otro</td><td>anual</td><td class="right">$55.000</td><td style="text-align:right"><a class="link" href="#">Registrar pago del mes</a></td></tr>
+              <tr><td colspan="5" class="empty">Todavía no hay gastos fijos registrados.</td></tr>
             </tbody>
           </table>
         </div>
@@ -244,7 +207,7 @@
         <div class="toolbar">
           <input placeholder="Ej: Machas jumbo, Bandeja 4s" style="width:180px" />
           <select class="mock"><option>materia prima</option></select>
-          <input placeholder="Proveedor" value="Jerko" style="width:110px" />
+          <input placeholder="Proveedor" style="width:110px" />
           <input placeholder="Unidad" value="kg" style="width:70px" />
           <input placeholder="Precio actual" style="width:110px" />
           <button class="btn">Agregar insumo</button>
@@ -254,14 +217,7 @@
           <table>
             <thead><tr><th>Nombre</th><th>Categoría</th><th>Proveedor</th><th>Unidad</th><th class="right">Precio actual</th><th></th></tr></thead>
             <tbody>
-              <tr><td><b>Machas jumbo</b></td><td>materia prima</td><td>Jerko</td><td>kg</td><td class="right">$2.000</td><td style="text-align:right"><a class="link" href="#">Ver historial</a></td></tr>
-              <tr style="background:rgba(249,249,247,0.6)"><td colspan="6" style="padding:8px 16px;">
-                <svg viewBox="0 0 500 100" width="100%" height="100" id="chart-insumo"></svg>
-              </td></tr>
-              <tr><td><b>Ostiones vivos</b></td><td>materia prima</td><td>Don Alfredo</td><td>kg</td><td class="right">$2.500</td><td style="text-align:right"><a class="link" href="#">Ver historial</a></td></tr>
-              <tr><td><b>Bandeja 4s</b></td><td>envase</td><td>Darnel</td><td>unidad</td><td class="right">$56</td><td style="text-align:right"><a class="link" href="#">Ver historial</a></td></tr>
-              <tr><td><b>Bolsa de vacío 25x35</b></td><td>bolsa</td><td>Smart Bag</td><td>unidad</td><td class="right">$56</td><td style="text-align:right"><a class="link" href="#">Ver historial</a></td></tr>
-              <tr><td><b>Piure de roca</b></td><td>materia prima</td><td>Piure Coquimbo</td><td>kg</td><td class="right">$5.500</td><td style="text-align:right"><a class="link" href="#">Ver historial</a></td></tr>
+              <tr><td colspan="6" class="empty">Todavía no hay insumos registrados.</td></tr>
             </tbody>
           </table>
         </div>
@@ -273,34 +229,78 @@
         <p class="subtitle">Cada producto tiene su propia "receta" de insumos y mano de obra. El costo se recalcula solo cuando cambian los precios.</p>
 
         <div class="prod-grid" style="margin-bottom:24px;">
-          <div class="prod-card">
-            <p class="name">Machas Jumbo</p><p class="unit">bandeja</p>
-            <p class="cost">$1.645</p><p class="costlabel">costo total actual</p>
-          </div>
-          <div class="prod-card">
-            <p class="name">Ostiones</p><p class="unit">bandeja</p>
-            <p class="cost">$1.362</p><p class="costlabel">costo total actual</p>
-          </div>
-          <div class="prod-card">
-            <p class="name">Locos Congelados Medianos</p><p class="unit">bandeja</p>
-            <p class="cost">$8.112</p><p class="costlabel">costo total actual</p>
-          </div>
+          <p style="font-size:13px; color:var(--ink-muted); grid-column: 1 / -1;">Todavía no hay productos. Creá el primero desde el formulario de arriba.</p>
+        </div>
+      </section>
+
+      <!-- PRODUCCIÓN -->
+      <section class="page" id="page-produccion">
+        <h1 class="title">Producción y stock</h1>
+        <p class="subtitle">Registrá cada lote producido para llevar el stock y saber cuánto capital tenés invertido en inventario.</p>
+
+        <div class="toolbar">
+          <select class="mock" style="width:180px"><option>Elegí un producto...</option></select>
+          <input placeholder="Cantidad producida" style="width:140px" />
+          <input type="date" value="2026-07-17" />
+          <button class="btn">Registrar producción</button>
         </div>
 
-        <div class="card" style="margin-bottom:8px;">
-          <p class="stat-label">Costo total actual por bandeja — Machas Jumbo</p>
-          <p class="stat-value" style="font-size:30px;">$1.645</p>
+        <div class="tablewrap" style="margin-bottom:24px;">
+          <table>
+            <thead><tr><th>Producto</th><th class="right">Producido</th><th class="right">Vendido</th><th class="right">Stock actual</th><th class="right">Costo unitario</th><th class="right">Valor invertido</th></tr></thead>
+            <tbody>
+              <tr><td colspan="6" class="empty">Todavía no hay stock registrado.</td></tr>
+            </tbody>
+          </table>
         </div>
 
+        <h2 style="font-size:14px; font-weight:600; margin:0 0 12px 0;">Historial de producción</h2>
         <div class="tablewrap">
           <table>
-            <thead><tr><th>Tipo</th><th>Ítem</th><th class="right">Cantidad</th><th class="right">Precio unitario</th><th class="right">Subtotal</th><th></th></tr></thead>
+            <thead><tr><th>Fecha</th><th>Producto</th><th class="right">Cantidad</th><th class="right">Costo unitario (foto)</th><th>Notas</th><th></th></tr></thead>
             <tbody>
-              <tr><td>materia prima</td><td><b>Machas jumbo</b></td><td class="right">0.0556</td><td class="right">$2.000</td><td class="right"><b>$1.111</b></td><td></td></tr>
-              <tr><td>envase</td><td><b>Bandeja 4s</b></td><td class="right">1</td><td class="right">$56</td><td class="right"><b>$56</b></td><td></td></tr>
-              <tr><td>bolsa</td><td><b>Bolsa de vacío</b></td><td class="right">1</td><td class="right">$56</td><td class="right"><b>$56</b></td><td></td></tr>
-              <tr><td>mano de obra</td><td><b>Mano de obra por bandeja</b></td><td class="right">1</td><td class="right">$0</td><td class="right"><b>$0</b></td><td></td></tr>
-              <tr><td>envío</td><td><b>Costo envío</b></td><td class="right">1</td><td class="right">$200</td><td class="right"><b>$200</b></td><td></td></tr>
+              <tr><td colspan="6" class="empty">Todavía no hay producción registrada.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VENTAS -->
+      <section class="page" id="page-ventas">
+        <h1 class="title">Ventas</h1>
+        <p class="subtitle">Registrá ventas al por mayor y al detalle. Cada venta descuenta stock y suma al capital líquido.</p>
+
+        <div class="toolbar">
+          <select class="mock" style="width:160px"><option>Elegí un producto...</option></select>
+          <select class="mock"><option>Al por mayor</option><option>Al detalle</option></select>
+          <input placeholder="Cantidad" style="width:90px" />
+          <input placeholder="Precio unitario" style="width:120px" />
+          <input type="date" value="2026-07-17" />
+          <input placeholder="Cliente (opcional)" style="width:150px" />
+          <button class="btn">Registrar venta</button>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px;">
+          <div class="card">
+            <h2 style="font-size:13px; font-weight:600; margin:0 0 4px 0;">Ganancia por producto (venta mayor)</h2>
+            <p class="empty" style="padding:40px 16px;">Todavía no hay ventas al por mayor registradas.</p>
+          </div>
+          <div class="card">
+            <h2 style="font-size:13px; font-weight:600; margin:0 0 4px 0;">Productos más vendidos (venta mayor)</h2>
+            <p class="empty" style="padding:40px 16px;">Todavía no hay ventas al por mayor registradas.</p>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:24px;">
+          <h2 style="font-size:13px; font-weight:600; margin:0 0 4px 0;">Ganancia mensual (venta mayor)</h2>
+          <svg viewBox="0 0 760 190" width="100%" height="190" id="chart-ganancia-mes"></svg>
+        </div>
+
+        <h2 style="font-size:14px; font-weight:600; margin:0 0 12px 0;">Historial de ventas</h2>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th>Cliente</th><th class="right">Cantidad</th><th class="right">Precio unit.</th><th class="right">Total</th><th class="right">Ganancia</th><th></th></tr></thead>
+            <tbody>
+              <tr><td colspan="9" class="empty">Todavía no hay ventas registradas.</td></tr>
             </tbody>
           </table>
         </div>
@@ -318,53 +318,38 @@ function showPage(id, btn){
   btn.classList.add('active');
 }
 
-// Bar chart: ingresos vs egresos (12 meses, datos de ejemplo)
-(function(){
-  const meses = ['ago','sep','oct','nov','dic','ene','feb','mar','abr','may','jun','jul'];
-  const ingresos = [2800,3100,2950,3400,4200,2600,2400,3000,3300,3600,3900,4280].map(v=>v*1000);
-  const egresos =  [2100,2300,2200,2500,3100,2000,1900,2200,2400,2600,2800,2910].map(v=>v*1000);
-  const w=760,h=220,padL=70,padB=24,padT=10;
-  const maxV = Math.max(...ingresos, ...egresos);
+// Gráficos en cero (el mismo eje/grilla que tendrá la app real, sin datos todavía)
+function ejesEnCero(elId, w, h, meses){
+  const padL=70,padB=24,padT=10;
   const plotW = w - padL - 10, plotH = h - padT - padB;
-  const groupW = plotW / meses.length;
-  const barW = groupW*0.32;
   let svg = '';
-  // gridlines
   for(let i=0;i<=4;i++){
     const y = padT + plotH - (plotH*i/4);
     svg += `<line x1="${padL}" y1="${y}" x2="${w-10}" y2="${y}" stroke="#e1e0d9" stroke-width="1"/>`;
-    svg += `<text x="${padL-8}" y="${y+4}" text-anchor="end" font-size="10" fill="#898781">$${Math.round(maxV*i/4/1000)/1000}M</text>`;
+    svg += `<text x="${padL-8}" y="${y+4}" text-anchor="end" font-size="10" fill="#898781">$0</text>`;
   }
+  const groupW = plotW/meses.length;
   meses.forEach((m,i)=>{
     const x0 = padL + i*groupW;
-    const hIn = (ingresos[i]/maxV)*plotH;
-    const hOut = (egresos[i]/maxV)*plotH;
-    const xIn = x0 + groupW*0.14;
-    const xOut = xIn + barW + 3;
-    svg += `<rect x="${xIn}" y="${padT+plotH-hIn}" width="${barW}" height="${hIn}" fill="#2a78d6" rx="3"/>`;
-    svg += `<rect x="${xOut}" y="${padT+plotH-hOut}" width="${barW}" height="${hOut}" fill="#e34948" rx="3"/>`;
     svg += `<text x="${x0+groupW/2}" y="${h-6}" text-anchor="middle" font-size="10" fill="#898781">${m}</text>`;
   });
-  document.getElementById('chart').innerHTML = svg;
+  svg += `<line x1="${padL}" y1="${padT+plotH}" x2="${w-10}" y2="${padT+plotH}" stroke="#c3c2b7" stroke-width="1"/>`;
+  document.getElementById(elId).innerHTML = svg;
+}
+
+const meses12 = (function(){
+  const nombres = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  const hoy = new Date(2026,6,17); // 17/07/2026
+  const arr = [];
+  for(let i=11;i>=0;i--){
+    const d = new Date(hoy.getFullYear(), hoy.getMonth()-i, 1);
+    arr.push(nombres[d.getMonth()]);
+  }
+  return arr;
 })();
 
-// Line chart: historial de precio de insumo
-(function(){
-  const puntos = [1700,1750,1800,1900,1950,2000];
-  const w=500,h=100,pad=24;
-  const maxV = Math.max(...puntos), minV = Math.min(...puntos);
-  const stepX = (w-pad*2)/(puntos.length-1);
-  let path = '';
-  let dots = '';
-  puntos.forEach((v,i)=>{
-    const x = pad + i*stepX;
-    const y = pad*0.3 + (h-pad*1.3) - ((v-minV)/(maxV-minV || 1))*(h-pad*1.6);
-    path += (i===0?'M':'L') + x.toFixed(1) + ',' + y.toFixed(1) + ' ';
-    dots += `<circle cx="${x}" cy="${y}" r="3" fill="#2a78d6"/>`;
-  });
-  const svg = `<path d="${path}" fill="none" stroke="#2a78d6" stroke-width="2"/>${dots}`;
-  document.getElementById('chart-insumo').innerHTML = svg;
-})();
+ejesEnCero('chart', 760, 220, meses12);
+ejesEnCero('chart-ganancia-mes', 760, 190, meses12);
 </script>
 
 </body>
