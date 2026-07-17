@@ -155,7 +155,10 @@ create trigger trg_receta_producto_updated_at
   for each row execute function set_updated_at();
 
 -- Vista: costo total vigente por producto, recalculado en base a precios actuales
-create or replace view producto_costos as
+-- security_invoker=true: la vista respeta el RLS del usuario que consulta,
+-- en vez de usar los permisos de quien la creó.
+create or replace view producto_costos
+with (security_invoker = true) as
 select
   rp.producto_id,
   p.company_id,

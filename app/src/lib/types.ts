@@ -49,6 +49,47 @@ export type Producto = {
   unidad_venta: string;
   descripcion: string | null;
   activo: boolean;
+  precio_venta_mayor: number | null;
+  precio_venta_detalle: number | null;
+};
+
+export type Produccion = {
+  id: string;
+  company_id: string;
+  producto_id: string;
+  cantidad: number;
+  costo_unitario: number;
+  fecha: string;
+  notas: string | null;
+};
+
+export type Venta = {
+  id: string;
+  company_id: string;
+  producto_id: string;
+  tipo_venta: "mayor" | "detalle";
+  cantidad: number;
+  precio_unitario: number;
+  costo_unitario: number;
+  cliente: string | null;
+  fecha: string;
+  movimiento_id: string | null;
+};
+
+export type ProductoStock = {
+  producto_id: string;
+  company_id: string;
+  producto_nombre: string;
+  unidad_venta: string;
+  total_producido: number;
+  total_vendido: number;
+  stock_actual: number;
+};
+
+export type CapitalEmpresa = {
+  company_id: string;
+  capital_liquido: number;
+  capital_invertido: number;
 };
 
 export type RecetaProducto = {

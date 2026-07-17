@@ -11,6 +11,8 @@ const links = [
   { href: "/gastos-fijos", label: "Gastos fijos" },
   { href: "/insumos", label: "Insumos" },
   { href: "/productos", label: "Productos y costos" },
+  { href: "/produccion", label: "Producción y stock" },
+  { href: "/ventas", label: "Ventas" },
 ];
 
 export function Sidebar() {

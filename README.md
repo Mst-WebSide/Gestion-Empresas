@@ -18,6 +18,14 @@ alimentos, pero sirve para cualquier PyME).
 - **Productos y costos de producción**: cada producto tiene su propia
   "receta" (insumos + cantidades + mano de obra), y el costo total se
   recalcula solo según los precios vigentes de los insumos.
+- **Producción y stock**: registrás cada lote producido; el sistema calcula
+  el stock actual de cada producto (producido - vendido) y su valor a costo.
+- **Ventas**: registro de ventas al por mayor y al detalle, con precios de
+  venta por producto, descuento automático de stock, y 3 gráficos de
+  ganancia de venta al por mayor (por producto con margen %, productos más
+  vendidos, y evolución mensual).
+- **Capital líquido e invertido**: el panel muestra cuánto capital está
+  "líquido" (ya vendido) vs. "invertido" (stock sin vender, a costo actual).
 - **Panel**: gráficos de ingresos vs. egresos por mes y totales del mes actual.
 
 ## Estructura del proyecto
@@ -30,8 +38,8 @@ app/                    -> proyecto Next.js (App Router + Supabase + Tailwind)
 ## 1. Configurar Supabase
 
 1. Andá a tu proyecto en [supabase.com](https://supabase.com).
-2. En **SQL Editor**, ejecutá en orden los archivos de `supabase/migrations/`
-   (primero `0001_init.sql`, después `0002_storage.sql`).
+2. En **SQL Editor**, ejecutá en orden los archivos de `supabase/migrations/`:
+   `0001_init.sql`, después `0002_storage.sql`, después `0003_stock_ventas.sql`.
 3. En **Project Settings → API** copiá:
    - `Project URL`
    - `anon public key`
@@ -86,6 +94,17 @@ tiene una lista de líneas ("receta"), cada una puede ser:
 El costo total del producto es la suma de todas sus líneas, y se recalcula
 automáticamente cada vez que cambiás el precio de un insumo — no hace falta
 tocar cada producto a mano.
+
+## Notas sobre capital líquido e invertido
+
+- **Capital líquido**: suma histórica de todas las ventas (cantidad × precio
+  de venta), es decir, todo lo que ya se convirtió en ingreso.
+- **Capital invertido**: stock actual de cada producto × su costo de
+  producción vigente, es decir, el valor "guardado" en inventario que
+  todavía no se vendió.
+
+Si esta definición no es exactamente la que necesitás (por ejemplo, si
+querés descontar gastos del capital líquido), avisame y la ajustamos.
 
 ## Seguridad
 

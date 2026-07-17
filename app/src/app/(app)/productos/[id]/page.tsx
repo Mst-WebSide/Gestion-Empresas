@@ -4,8 +4,9 @@ import { getCurrentCompany } from "@/lib/current-company";
 import { formatCLP } from "@/lib/format";
 import { RecetaLineaForm } from "./RecetaLineaForm";
 import { DeleteLineaButton } from "./DeleteLineaButton";
+import { PreciosVentaForm } from "./PreciosVentaForm";
 import { eliminarProducto } from "../actions";
-import type { Insumo, Producto, ProductoCosto } from "@/lib/types";
+import type { Insumo, Producto, ProductoCosto, ProductoStock } from "@/lib/types";
 
 export default async function ProductoDetailPage({
   params,
@@ -38,9 +39,18 @@ export default async function ProductoDetailPage({
     .eq("producto_id", id)
     .maybeSingle();
 
+  const { data: stockData } = await supabase
+    .from("producto_stock")
+    .select("*")
+    .eq("producto_id", id)
+    .maybeSingle();
+
   const insumos: Insumo[] = insumosData ?? [];
   const costo: ProductoCosto | null = costoData;
+  const stock: ProductoStock | null = stockData;
   const p: Producto = producto;
+  const costoUnitario = costo?.costo_total ?? 0;
+  const valorInvertido = (stock?.stock_actual ?? 0) * costoUnitario;
 
   return (
     <div className="space-y-6">
@@ -59,13 +69,40 @@ export default async function ProductoDetailPage({
         </form>
       </div>
 
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="rounded-xl border border-line-hairline bg-surface p-4">
+          <p className="text-xs font-medium text-ink-muted">
+            Costo total actual por {p.unidad_venta}
+          </p>
+          <p className="mt-1 text-2xl font-semibold tabular-nums text-ink-primary">
+            {formatCLP(costoUnitario)}
+          </p>
+        </div>
+        <div className="rounded-xl border border-line-hairline bg-surface p-4">
+          <p className="text-xs font-medium text-ink-muted">Stock actual</p>
+          <p className="mt-1 text-2xl font-semibold tabular-nums text-ink-primary">
+            {stock?.stock_actual ?? 0}
+          </p>
+          <p className="text-xs text-ink-muted">
+            {stock?.total_producido ?? 0} producidas · {stock?.total_vendido ?? 0} vendidas
+          </p>
+        </div>
+        <div className="rounded-xl border border-line-hairline bg-surface p-4">
+          <p className="text-xs font-medium text-ink-muted">
+            Capital invertido en este producto
+          </p>
+          <p className="mt-1 text-2xl font-semibold tabular-nums text-ink-primary">
+            {formatCLP(valorInvertido)}
+          </p>
+        </div>
+      </div>
+
       <div className="rounded-xl border border-line-hairline bg-surface p-4">
-        <p className="text-xs font-medium text-ink-muted">
-          Costo total actual por {p.unidad_venta}
-        </p>
-        <p className="mt-1 text-3xl font-semibold tabular-nums text-ink-primary">
-          {formatCLP(costo?.costo_total ?? 0)}
-        </p>
+        <PreciosVentaForm
+          productoId={p.id}
+          precioMayor={p.precio_venta_mayor}
+          precioDetalle={p.precio_venta_detalle}
+        />
       </div>
 
       <div className="overflow-hidden rounded-xl border border-line-hairline bg-surface">

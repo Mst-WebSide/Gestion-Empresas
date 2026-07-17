@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getCurrentCompany } from "@/lib/current-company";
 import { formatCLP } from "@/lib/format";
 import { ProductoForm } from "./ProductoForm";
-import type { Producto, ProductoCosto } from "@/lib/types";
+import type { Producto, ProductoCosto, ProductoStock } from "@/lib/types";
 
 export default async function ProductosPage() {
   const supabase = await createClient();
@@ -27,6 +27,14 @@ export default async function ProductosPage() {
   const costos: ProductoCosto[] = costosData ?? [];
   const costoPorProducto = new Map(costos.map((c) => [c.producto_id, c]));
 
+  const { data: stockData } = await supabase
+    .from("producto_stock")
+    .select("*")
+    .eq("company_id", current.id);
+
+  const stocks: ProductoStock[] = stockData ?? [];
+  const stockPorProducto = new Map(stocks.map((s) => [s.producto_id, s]));
+
   return (
     <div className="space-y-6">
       <div>
@@ -45,6 +53,7 @@ export default async function ProductosPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {productos.map((p) => {
           const costo = costoPorProducto.get(p.id);
+          const stock = stockPorProducto.get(p.id);
           return (
             <Link
               key={p.id}
@@ -57,6 +66,9 @@ export default async function ProductosPage() {
                 {formatCLP(costo?.costo_total ?? 0)}
               </p>
               <p className="text-xs text-ink-muted">costo total actual</p>
+              <p className="mt-2 text-sm font-medium text-ink-primary">
+                Stock: {stock?.stock_actual ?? 0}
+              </p>
             </Link>
           );
         })}

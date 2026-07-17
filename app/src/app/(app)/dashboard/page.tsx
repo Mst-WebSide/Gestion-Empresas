@@ -3,7 +3,7 @@ import { getCurrentCompany } from "@/lib/current-company";
 import { StatTile } from "@/components/StatTile";
 import { MonthlyChart, type MonthlyPoint } from "@/components/MonthlyChart";
 import { formatCLP, monthLabel } from "@/lib/format";
-import type { Movimiento } from "@/lib/types";
+import type { Movimiento, CapitalEmpresa } from "@/lib/types";
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -58,6 +58,14 @@ export default async function DashboardPage() {
     .eq("company_id", current.id)
     .in("estado_extraccion", ["pendiente", "extraido", "procesando"]);
 
+  const { data: capitalData } = await supabase
+    .from("capital_empresa")
+    .select("*")
+    .eq("company_id", current.id)
+    .maybeSingle();
+
+  const capital: CapitalEmpresa | null = capitalData;
+
   return (
     <div className="space-y-6">
       <div>
@@ -80,6 +88,27 @@ export default async function DashboardPage() {
         <StatTile
           label="Facturas por revisar"
           value={String(facturasPendientes ?? 0)}
+        />
+      </div>
+
+      <p className="text-xs text-ink-muted">
+        Líquido: acumulado histórico de todo lo vendido (a precio de venta).
+        Invertido: valor a costo del stock que todavía no se vendió.
+      </p>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <StatTile
+          label="Capital líquido (vendido)"
+          value={formatCLP(capital?.capital_liquido ?? 0)}
+        />
+        <StatTile
+          label="Capital invertido (stock)"
+          value={formatCLP(capital?.capital_invertido ?? 0)}
+        />
+        <StatTile
+          label="Capital total"
+          value={formatCLP(
+            (capital?.capital_liquido ?? 0) + (capital?.capital_invertido ?? 0)
+          )}
         />
       </div>
 

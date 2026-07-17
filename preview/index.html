@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Vista previa — Gestión Empresa</title>
+<style>
+  :root{
+    --surface:#fcfcfb; --plane:#f9f9f7;
+    --ink-primary:#0b0b0b; --ink-secondary:#52514e; --ink-muted:#898781;
+    --hairline:#e1e0d9; --baseline:#c3c2b7;
+    --blue:#2a78d6; --green:#008300; --magenta:#e87ba4; --yellow:#eda100;
+    --aqua:#1baf7a; --orange:#eb6834; --violet:#4a3aa7; --red:#e34948;
+    --good:#0ca30c; --critical:#d03b3b;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family: system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:var(--plane); color:var(--ink-primary);
+  }
+  .layout{display:flex; min-height:100vh;}
+  .sidebar{
+    width:224px; flex-shrink:0; background:var(--surface);
+    border-right:1px solid var(--hairline); padding:16px;
+    display:flex; flex-direction:column; justify-content:space-between;
+  }
+  .brand{font-size:14px; font-weight:600; padding:0 4px; margin-bottom:24px;}
+  .navlink{
+    display:block; padding:8px 12px; border-radius:6px; font-size:14px;
+    font-weight:500; color:var(--ink-secondary); cursor:pointer; margin-bottom:4px;
+    border:none; background:none; width:100%; text-align:left;
+  }
+  .navlink:hover{background:var(--plane); color:var(--ink-primary);}
+  .navlink.active{background:rgba(42,120,214,0.1); color:var(--blue);}
+  .logout{font-size:14px; color:var(--ink-secondary); padding:8px 12px;}
+  .main{flex:1; min-width:0;}
+  header.topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    background:var(--surface); border-bottom:1px solid var(--hairline);
+    padding:12px 24px;
+  }
+  select.switcher{
+    border:1px solid var(--hairline); border-radius:6px; padding:6px 10px;
+    font-size:14px; font-weight:500; background:var(--surface); color:var(--ink-primary);
+  }
+  .newco{font-size:12px; font-weight:500; color:var(--blue); text-decoration:none;}
+  .content{padding:24px; max-width:1100px;}
+  .page{display:none;}
+  .page.active{display:block;}
+  h1.title{font-size:18px; font-weight:600; margin:0 0 2px 0;}
+  p.subtitle{font-size:13px; color:var(--ink-secondary); margin:0 0 20px 0;}
+  .card{background:var(--surface); border:1px solid var(--hairline); border-radius:12px; padding:16px;}
+  .grid4{display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:20px;}
+  .stat-label{font-size:12px; font-weight:500; color:var(--ink-muted); margin:0 0 4px 0;}
+  .stat-value{font-size:24px; font-weight:600; margin:0; font-variant-numeric: tabular-nums;}
+  .stat-value.good{color:var(--good);}
+  table{width:100%; border-collapse:collapse; font-size:14px;}
+  thead tr{border-bottom:1px solid var(--hairline);}
+  th{text-align:left; padding:8px 16px; font-size:12px; font-weight:500; color:var(--ink-muted);}
+  th.right, td.right{text-align:right;}
+  tbody tr{border-bottom:1px solid var(--hairline);}
+  tbody tr:last-child{border-bottom:none;}
+  td{padding:8px 16px; font-variant-numeric: tabular-nums;}
+  .tablewrap{border:1px solid var(--hairline); border-radius:12px; overflow:hidden; background:var(--surface);}
+  .pill{border-radius:999px; padding:2px 8px; font-size:12px; font-weight:500;}
+  .pill-in{background:rgba(42,120,214,0.1); color:var(--blue);}
+  .pill-out{background:rgba(227,73,72,0.1); color:var(--red);}
+  .badge{border-radius:999px; padding:2px 8px; font-size:12px; font-weight:500;}
+  .badge-pend{background:rgba(237,161,0,0.15); color:#8a5f00;}
+  .badge-review{background:rgba(235,104,52,0.12); color:var(--orange);}
+  .badge-ok{background:rgba(12,163,12,0.1); color:var(--good);}
+  .toolbar{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:16px;
+    background:var(--surface); border:1px solid var(--hairline); border-radius:12px; padding:14px;}
+  .btn{background:var(--blue); color:#fff; border:none; border-radius:6px; padding:8px 14px;
+    font-size:13px; font-weight:500; cursor:default;}
+  input, select.mock{border:1px solid var(--hairline); border-radius:6px; padding:8px 10px; font-size:13px;}
+  .facturas-list{display:flex; flex-direction:column; gap:12px;}
+  .factura-card{background:var(--surface); border:1px solid var(--hairline); border-radius:12px; padding:14px 16px;
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;}
+  .factura-left{display:flex; align-items:center; gap:12px; font-size:14px;}
+  .factura-muted{font-size:12px; color:var(--ink-muted);}
+  .factura-right{display:flex; align-items:center; gap:14px; font-size:13px;}
+  .link{color:var(--blue); font-size:12px; font-weight:500; text-decoration:none;}
+  .prod-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px;}
+  .prod-card{background:var(--surface); border:1px solid var(--hairline); border-radius:12px; padding:16px;}
+  .prod-card .name{font-weight:500; margin:0;}
+  .prod-card .unit{font-size:12px; color:var(--ink-muted); margin:2px 0 0 0;}
+  .prod-card .cost{font-size:22px; font-weight:600; margin:10px 0 0 0;}
+  .prod-card .costlabel{font-size:12px; color:var(--ink-muted); margin:0;}
+  .section-gap{margin-top:24px;}
+  .note{background:#fff8e6; border:1px solid #f0e0b0; border-radius:8px; padding:10px 14px; font-size:13px; color:#6b5200; margin-bottom:16px;}
+  .chart-legend{display:flex; gap:16px; font-size:12px; color:var(--ink-secondary); margin-top:6px;}
+  .legend-dot{display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:5px;}
+  .previewbar{background:#111; color:#fff; font-size:12px; padding:8px 16px; text-align:center;}
+  .previewbar b{color:#9ec5f4;}
+</style>
+</head>
+<body>
+
+<div class="previewbar">Vista previa estática (mockup con datos de ejemplo) — así se va a ver la app real una vez desplegada · <b>Gestión Empresa</b></div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div>
+      <div class="brand">Gestión Empresa</div>
+      <button class="navlink active" onclick="showPage('dashboard', this)">Panel</button>
+      <button class="navlink" onclick="showPage('movimientos', this)">Movimientos</button>
+      <button class="navlink" onclick="showPage('facturas', this)">Facturas</button>
+      <button class="navlink" onclick="showPage('gastos', this)">Gastos fijos</button>
+      <button class="navlink" onclick="showPage('insumos', this)">Insumos</button>
+      <button class="navlink" onclick="showPage('productos', this)">Productos y costos</button>
+    </div>
+    <div class="logout">Cerrar sesión</div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <select class="switcher"><option>Mariscos del Sur SpA</option><option>Otra empresa...</option></select>
+      <a class="newco" href="#">+ Nueva empresa</a>
+    </header>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <section class="page active" id="page-dashboard">
+        <h1 class="title">Panel — Mariscos del Sur SpA</h1>
+        <p class="subtitle">Resumen del mes actual y evolución de los últimos 12 meses</p>
+
+        <div class="grid4">
+          <div class="card"><p class="stat-label">Facturación mes actual</p><p class="stat-value">$4.280.000</p></div>
+          <div class="card"><p class="stat-label">Gastos mes actual</p><p class="stat-value">$2.910.000</p></div>
+          <div class="card"><p class="stat-label">Ganancia mes actual</p><p class="stat-value good">$1.370.000</p></div>
+          <div class="card"><p class="stat-label">Facturas por revisar</p><p class="stat-value">3</p></div>
+        </div>
+
+        <div class="card">
+          <h2 style="font-size:14px; font-weight:600; margin:0 0 12px 0;">Ingresos vs. egresos por mes</h2>
+          <svg viewBox="0 0 760 220" width="100%" height="220" id="chart"></svg>
+          <div class="chart-legend">
+            <span><span class="legend-dot" style="background:var(--blue)"></span>Ingresos</span>
+            <span><span class="legend-dot" style="background:var(--red)"></span>Egresos</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- MOVIMIENTOS -->
+      <section class="page" id="page-movimientos">
+        <h1 class="title">Movimientos</h1>
+        <p class="subtitle">Ingresos y egresos de Mariscos del Sur SpA</p>
+
+        <div class="toolbar">
+          <select class="mock"><option>Ingreso</option></select>
+          <select class="mock"><option>ventas</option></select>
+          <input placeholder="Monto" style="width:100px" />
+          <input type="date" value="2026-07-17" />
+          <input placeholder="Descripción (opcional)" style="width:180px" />
+          <button class="btn">Agregar</button>
+        </div>
+
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>Fecha</th><th>Tipo</th><th>Categoría</th><th>Descripción</th><th class="right">Monto</th><th></th></tr></thead>
+            <tbody>
+              <tr><td>17/07/2026</td><td><span class="pill pill-in">ingreso</span></td><td>ventas</td><td>Venta feria Coquimbo</td><td class="right">$620.000</td><td></td></tr>
+              <tr><td>15/07/2026</td><td><span class="pill pill-out">egreso</span></td><td>compra materia prima</td><td>Machas Jerko</td><td class="right">$340.000</td><td></td></tr>
+              <tr><td>14/07/2026</td><td><span class="pill pill-out">egreso</span></td><td>sueldos</td><td>Pago quincena</td><td class="right">$520.000</td><td></td></tr>
+              <tr><td>12/07/2026</td><td><span class="pill pill-in">ingreso</span></td><td>ventas</td><td>Restaurante El Muelle</td><td class="right">$980.000</td><td></td></tr>
+              <tr><td>10/07/2026</td><td><span class="pill pill-out">egreso</span></td><td>transporte</td><td>Envío Romani Bus</td><td class="right">$45.000</td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- FACTURAS -->
+      <section class="page" id="page-facturas">
+        <h1 class="title">Facturas</h1>
+        <p class="subtitle">Subí la foto o PDF: la IA intenta leer los datos automáticamente y vos confirmás antes de guardar.</p>
+
+        <div class="toolbar">
+          <select class="mock"><option>Factura recibida (compra)</option></select>
+          <input type="file" disabled />
+          <button class="btn">Subir factura</button>
+        </div>
+
+        <div class="facturas-list">
+          <div class="factura-card">
+            <div class="factura-left">
+              <span class="badge badge-review">Revisar datos</span>
+              <b>Jerko Mariscos Ltda.</b>
+              <span class="factura-muted">Compra · 16/07/2026</span>
+            </div>
+            <div class="factura-right"><b>$1.645.000</b><a class="link" href="#">Ver archivo</a><a class="link" href="#">Editar</a></div>
+          </div>
+          <div class="factura-card">
+            <div class="factura-left">
+              <span class="badge badge-ok">Confirmada</span>
+              <b>Restaurante El Muelle</b>
+              <span class="factura-muted">Venta · 12/07/2026</span>
+            </div>
+            <div class="factura-right"><b>$980.000</b><a class="link" href="#">Ver archivo</a><a class="link" href="#">Editar</a></div>
+          </div>
+          <div class="factura-card">
+            <div class="factura-left">
+              <span class="badge badge-pend">Pendiente</span>
+              <b>Sin proveedor/cliente</b>
+              <span class="factura-muted">Compra · -</span>
+            </div>
+            <div class="factura-right"><b>$0</b><a class="link" href="#">Ver archivo</a><a class="link" href="#">Editar</a></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- GASTOS FIJOS -->
+      <section class="page" id="page-gastos">
+        <h1 class="title">Gastos fijos</h1>
+        <p class="subtitle">Luz, agua, arriendo y otros costos recurrentes. Total mensual estimado: <b>$780.000</b></p>
+
+        <div class="toolbar">
+          <input placeholder="Ej: Luz, Agua, Arriendo" style="width:180px" />
+          <input placeholder="Categoría" value="servicios básicos" style="width:140px" />
+          <input placeholder="Monto estimado" style="width:120px" />
+          <select class="mock"><option>Mensual</option></select>
+          <button class="btn">Agregar gasto fijo</button>
+        </div>
+
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>Nombre</th><th>Categoría</th><th>Frecuencia</th><th class="right">Monto estimado</th><th></th></tr></thead>
+            <tbody>
+              <tr><td><b>Luz</b></td><td>servicios básicos</td><td>mensual</td><td class="right">$180.000</td><td style="text-align:right"><a class="link" href="#">Registrar pago del mes</a></td></tr>
+              <tr><td><b>Agua</b></td><td>servicios básicos</td><td>mensual</td><td class="right">$95.000</td><td style="text-align:right"><a class="link" href="#">Registrar pago del mes</a></td></tr>
+              <tr><td><b>Arriendo local</b></td><td>arriendo</td><td>mensual</td><td class="right">$450.000</td><td style="text-align:right"><a class="link" href="#">Registrar pago del mes</a></td></tr>
+              <tr><td><b>Patente comercial</b></td><td>otro</td><td>anual</td><td class="right">$55.000</td><td style="text-align:right"><a class="link" href="#">Registrar pago del mes</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- INSUMOS -->
+      <section class="page" id="page-insumos">
+        <h1 class="title">Insumos</h1>
+        <p class="subtitle">Materia prima, envases y otros insumos. Al actualizar un precio, queda guardado el historial automáticamente.</p>
+
+        <div class="toolbar">
+          <input placeholder="Ej: Machas jumbo, Bandeja 4s" style="width:180px" />
+          <select class="mock"><option>materia prima</option></select>
+          <input placeholder="Proveedor" value="Jerko" style="width:110px" />
+          <input placeholder="Unidad" value="kg" style="width:70px" />
+          <input placeholder="Precio actual" style="width:110px" />
+          <button class="btn">Agregar insumo</button>
+        </div>
+
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>Nombre</th><th>Categoría</th><th>Proveedor</th><th>Unidad</th><th class="right">Precio actual</th><th></th></tr></thead>
+            <tbody>
+              <tr><td><b>Machas jumbo</b></td><td>materia prima</td><td>Jerko</td><td>kg</td><td class="right">$2.000</td><td style="text-align:right"><a class="link" href="#">Ver historial</a></td></tr>
+              <tr style="background:rgba(249,249,247,0.6)"><td colspan="6" style="padding:8px 16px;">
+                <svg viewBox="0 0 500 100" width="100%" height="100" id="chart-insumo"></svg>
+              </td></tr>
+              <tr><td><b>Ostiones vivos</b></td><td>materia prima</td><td>Don Alfredo</td><td>kg</td><td class="right">$2.500</td><td style="text-align:right"><a class="link" href="#">Ver historial</a></td></tr>
+              <tr><td><b>Bandeja 4s</b></td><td>envase</td><td>Darnel</td><td>unidad</td><td class="right">$56</td><td style="text-align:right"><a class="link" href="#">Ver historial</a></td></tr>
+              <tr><td><b>Bolsa de vacío 25x35</b></td><td>bolsa</td><td>Smart Bag</td><td>unidad</td><td class="right">$56</td><td style="text-align:right"><a class="link" href="#">Ver historial</a></td></tr>
+              <tr><td><b>Piure de roca</b></td><td>materia prima</td><td>Piure Coquimbo</td><td>kg</td><td class="right">$5.500</td><td style="text-align:right"><a class="link" href="#">Ver historial</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- PRODUCTOS -->
+      <section class="page" id="page-productos">
+        <h1 class="title">Productos y costos de producción</h1>
+        <p class="subtitle">Cada producto tiene su propia "receta" de insumos y mano de obra. El costo se recalcula solo cuando cambian los precios.</p>
+
+        <div class="prod-grid" style="margin-bottom:24px;">
+          <div class="prod-card">
+            <p class="name">Machas Jumbo</p><p class="unit">bandeja</p>
+            <p class="cost">$1.645</p><p class="costlabel">costo total actual</p>
+          </div>
+          <div class="prod-card">
+            <p class="name">Ostiones</p><p class="unit">bandeja</p>
+            <p class="cost">$1.362</p><p class="costlabel">costo total actual</p>
+          </div>
+          <div class="prod-card">
+            <p class="name">Locos Congelados Medianos</p><p class="unit">bandeja</p>
+            <p class="cost">$8.112</p><p class="costlabel">costo total actual</p>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:8px;">
+          <p class="stat-label">Costo total actual por bandeja — Machas Jumbo</p>
+          <p class="stat-value" style="font-size:30px;">$1.645</p>
+        </div>
+
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>Tipo</th><th>Ítem</th><th class="right">Cantidad</th><th class="right">Precio unitario</th><th class="right">Subtotal</th><th></th></tr></thead>
+            <tbody>
+              <tr><td>materia prima</td><td><b>Machas jumbo</b></td><td class="right">0.0556</td><td class="right">$2.000</td><td class="right"><b>$1.111</b></td><td></td></tr>
+              <tr><td>envase</td><td><b>Bandeja 4s</b></td><td class="right">1</td><td class="right">$56</td><td class="right"><b>$56</b></td><td></td></tr>
+              <tr><td>bolsa</td><td><b>Bolsa de vacío</b></td><td class="right">1</td><td class="right">$56</td><td class="right"><b>$56</b></td><td></td></tr>
+              <tr><td>mano de obra</td><td><b>Mano de obra por bandeja</b></td><td class="right">1</td><td class="right">$0</td><td class="right"><b>$0</b></td><td></td></tr>
+              <tr><td>envío</td><td><b>Costo envío</b></td><td class="right">1</td><td class="right">$200</td><td class="right"><b>$200</b></td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<script>
+function showPage(id, btn){
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.navlink').forEach(n => n.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// Bar chart: ingresos vs egresos (12 meses, datos de ejemplo)
+(function(){
+  const meses = ['ago','sep','oct','nov','dic','ene','feb','mar','abr','may','jun','jul'];
+  const ingresos = [2800,3100,2950,3400,4200,2600,2400,3000,3300,3600,3900,4280].map(v=>v*1000);
+  const egresos =  [2100,2300,2200,2500,3100,2000,1900,2200,2400,2600,2800,2910].map(v=>v*1000);
+  const w=760,h=220,padL=70,padB=24,padT=10;
+  const maxV = Math.max(...ingresos, ...egresos);
+  const plotW = w - padL - 10, plotH = h - padT - padB;
+  const groupW = plotW / meses.length;
+  const barW = groupW*0.32;
+  let svg = '';
+  // gridlines
+  for(let i=0;i<=4;i++){
+    const y = padT + plotH - (plotH*i/4);
+    svg += `<line x1="${padL}" y1="${y}" x2="${w-10}" y2="${y}" stroke="#e1e0d9" stroke-width="1"/>`;
+    svg += `<text x="${padL-8}" y="${y+4}" text-anchor="end" font-size="10" fill="#898781">$${Math.round(maxV*i/4/1000)/1000}M</text>`;
+  }
+  meses.forEach((m,i)=>{
+    const x0 = padL + i*groupW;
+    const hIn = (ingresos[i]/maxV)*plotH;
+    const hOut = (egresos[i]/maxV)*plotH;
+    const xIn = x0 + groupW*0.14;
+    const xOut = xIn + barW + 3;
+    svg += `<rect x="${xIn}" y="${padT+plotH-hIn}" width="${barW}" height="${hIn}" fill="#2a78d6" rx="3"/>`;
+    svg += `<rect x="${xOut}" y="${padT+plotH-hOut}" width="${barW}" height="${hOut}" fill="#e34948" rx="3"/>`;
+    svg += `<text x="${x0+groupW/2}" y="${h-6}" text-anchor="middle" font-size="10" fill="#898781">${m}</text>`;
+  });
+  document.getElementById('chart').innerHTML = svg;
+})();
+
+// Line chart: historial de precio de insumo
+(function(){
+  const puntos = [1700,1750,1800,1900,1950,2000];
+  const w=500,h=100,pad=24;
+  const maxV = Math.max(...puntos), minV = Math.min(...puntos);
+  const stepX = (w-pad*2)/(puntos.length-1);
+  let path = '';
+  let dots = '';
+  puntos.forEach((v,i)=>{
+    const x = pad + i*stepX;
+    const y = pad*0.3 + (h-pad*1.3) - ((v-minV)/(maxV-minV || 1))*(h-pad*1.6);
+    path += (i===0?'M':'L') + x.toFixed(1) + ',' + y.toFixed(1) + ' ';
+    dots += `<circle cx="${x}" cy="${y}" r="3" fill="#2a78d6"/>`;
+  });
+  const svg = `<path d="${path}" fill="none" stroke="#2a78d6" stroke-width="2"/>${dots}`;
+  document.getElementById('chart-insumo').innerHTML = svg;
+})();
+</script>
+
+</body>
+</html>

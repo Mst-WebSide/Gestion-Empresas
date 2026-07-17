@@ -20,9 +20,23 @@ export function ProductoForm() {
         defaultValue="bandeja"
         className="rounded-md border border-line-hairline px-3 py-2 text-sm"
       />
+      <input
+        name="precio_venta_mayor"
+        type="number"
+        min="0"
+        placeholder="Precio venta mayor"
+        className="rounded-md border border-line-hairline px-3 py-2 text-sm"
+      />
+      <input
+        name="precio_venta_detalle"
+        type="number"
+        min="0"
+        placeholder="Precio venta detalle"
+        className="rounded-md border border-line-hairline px-3 py-2 text-sm"
+      />
       <button
         type="submit"
-        className="rounded-md bg-brand-blue px-3 py-2 text-sm font-medium text-white hover:opacity-90"
+        className="rounded-md bg-brand-blue px-3 py-2 text-sm font-medium text-white hover:opacity-90 sm:col-span-4"
       >
         Crear producto
       </button>

@@ -13,12 +13,25 @@ export async function crearProducto(formData: FormData) {
   const nombre = String(formData.get("nombre") ?? "").trim();
   const unidad_venta = String(formData.get("unidad_venta") || "bandeja");
   const descripcion = String(formData.get("descripcion") || "") || null;
+  const precio_venta_mayor = formData.get("precio_venta_mayor")
+    ? Number(formData.get("precio_venta_mayor"))
+    : null;
+  const precio_venta_detalle = formData.get("precio_venta_detalle")
+    ? Number(formData.get("precio_venta_detalle"))
+    : null;
 
   if (!nombre) throw new Error("El nombre es obligatorio");
 
   const { data, error } = await supabase
     .from("productos")
-    .insert({ company_id: current.id, nombre, unidad_venta, descripcion })
+    .insert({
+      company_id: current.id,
+      nombre,
+      unidad_venta,
+      descripcion,
+      precio_venta_mayor,
+      precio_venta_detalle,
+    })
     .select()
     .single();
 
@@ -26,6 +39,28 @@ export async function crearProducto(formData: FormData) {
 
   revalidatePath("/productos");
   redirect(`/productos/${data.id}`);
+}
+
+export async function actualizarPreciosVenta(formData: FormData) {
+  const supabase = await createClient();
+  const id = String(formData.get("id"));
+  const precio_venta_mayor = formData.get("precio_venta_mayor")
+    ? Number(formData.get("precio_venta_mayor"))
+    : null;
+  const precio_venta_detalle = formData.get("precio_venta_detalle")
+    ? Number(formData.get("precio_venta_detalle"))
+    : null;
+
+  const { error } = await supabase
+    .from("productos")
+    .update({ precio_venta_mayor, precio_venta_detalle })
+    .eq("id", id);
+
+  if (error) throw new Error(error.message);
+
+  revalidatePath(`/productos/${id}`);
+  revalidatePath("/productos");
+  revalidatePath("/ventas");
 }
 
 export async function eliminarProducto(id: string) {
