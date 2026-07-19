@@ -42,15 +42,17 @@ export async function extraerDatosFactura(params: {
 
   const isPdf = params.mediaType === "application/pdf";
 
-  const content: Anthropic.MessageParam["content"] = [
+  // Tipado laxo a propósito: la forma exacta de los bloques de contenido
+  // (documento/imagen) puede variar entre versiones del SDK de Anthropic.
+  const content: any[] = [
     {
       type: isPdf ? "document" : "image",
       source: {
         type: "base64",
-        media_type: params.mediaType as any,
+        media_type: params.mediaType,
         data: params.base64,
       },
-    } as any,
+    },
     {
       type: "text",
       text: "Esta es una factura o boleta de una empresa chilena de alimentos. Extraé los datos y llamá a la herramienta registrar_datos_factura con la información que puedas leer. Si un campo no aparece, omitilo.",
@@ -59,21 +61,21 @@ export async function extraerDatosFactura(params: {
 
   // NOTA: revisá en https://docs.claude.com/en/docs/about-claude/models cuál es
   // el nombre de modelo vigente y actualizalo acá si hace falta.
-  const message = await anthropic.messages.create(
+  const message: any = await anthropic.messages.create(
     {
       model: "claude-sonnet-4-5",
       max_tokens: 1024,
-      tools: [EXTRACCION_TOOL],
-      tool_choice: { type: "tool", name: "registrar_datos_factura" },
+      tools: [EXTRACCION_TOOL] as any,
+      tool_choice: { type: "tool", name: "registrar_datos_factura" } as any,
       messages: [{ role: "user", content }],
-    },
+    } as any,
     // Header de beta para lectura de PDF; si tu versión del SDK ya lo soporta
     // de forma estable, este header adicional no genera ningún problema.
     { headers: { "anthropic-beta": "pdfs-2024-09-25" } }
   );
 
-  const toolUse = message.content.find((b) => b.type === "tool_use");
-  if (!toolUse || toolUse.type !== "tool_use") {
+  const toolUse = (message.content as any[]).find((b) => b.type === "tool_use");
+  if (!toolUse) {
     throw new Error("La IA no devolvió datos estructurados.");
   }
 
