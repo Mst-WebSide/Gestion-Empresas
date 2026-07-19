@@ -112,3 +112,5 @@ Todas las tablas tienen Row Level Security (RLS): un usuario solo puede ver y
 modificar los datos de las empresas a las que pertenece (tabla
 `company_members`). El bucket de Storage `facturas` sigue la misma regla por
 carpeta (`{company_id}/archivo.pdf`).
+
+<!-- deploy trigger -->
