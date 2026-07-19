@@ -2,7 +2,7 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, createServiceRoleClient } from "@/lib/supabase/server";
 import { EMPRESA_COOKIE_NAME } from "@/lib/current-company";
 
 export async function crearEmpresa(formData: FormData) {
@@ -21,7 +21,15 @@ export async function crearEmpresa(formData: FormData) {
     redirect("/empresas/nueva?error=El%20nombre%20es%20obligatorio");
   }
 
-  const { data: company, error } = await supabase
+  // Se usa el cliente con service_role para estos dos inserts: la creación de
+  // la primera empresa es una operación de "bootstrap" (el usuario todavía no
+  // es miembro de ninguna empresa, así que no hay forma de que una política
+  // basada en company_members lo autorice). La autenticación ya se validó
+  // arriba con supabase.auth.getUser() (llamada real al servidor de Auth, no
+  // una simple lectura de cookie), así que es seguro usarla acá.
+  const admin = createServiceRoleClient();
+
+  const { data: company, error } = await admin
     .from("companies")
     .insert({ nombre, rubro, rut })
     .select()
@@ -33,7 +41,7 @@ export async function crearEmpresa(formData: FormData) {
     );
   }
 
-  const { error: memberError } = await supabase.from("company_members").insert({
+  const { error: memberError } = await admin.from("company_members").insert({
     company_id: company.id,
     user_id: user!.id,
     role: "admin",
