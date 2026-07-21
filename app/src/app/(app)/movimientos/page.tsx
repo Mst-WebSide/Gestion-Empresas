@@ -39,6 +39,7 @@ export default async function MovimientosPage() {
               <th className="px-4 py-2">Categoría</th>
               <th className="px-4 py-2">Descripción</th>
               <th className="px-4 py-2 text-right">Monto</th>
+              <th className="px-4 py-2 text-right">IVA incluido</th>
               <th className="px-4 py-2" />
             </tr>
           </thead>
@@ -66,6 +67,9 @@ export default async function MovimientosPage() {
                 <td className="px-4 py-2 text-right tabular-nums">
                   {formatCLP(m.monto)}
                 </td>
+                <td className="px-4 py-2 text-right tabular-nums text-ink-muted">
+                  {m.monto_iva ? formatCLP(m.monto_iva) : "-"}
+                </td>
                 <td className="px-4 py-2 text-right">
                   <DeleteButton id={m.id} />
                 </td>
@@ -73,7 +77,7 @@ export default async function MovimientosPage() {
             ))}
             {movimientos.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-ink-muted">
+                <td colSpan={7} className="px-4 py-8 text-center text-ink-muted">
                   Todavía no hay movimientos registrados.
                 </td>
               </tr>

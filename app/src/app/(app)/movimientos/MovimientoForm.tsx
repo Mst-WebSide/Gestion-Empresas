@@ -23,7 +23,7 @@ export function MovimientoForm() {
         await crearMovimiento(formData);
         formRef.current?.reset();
       }}
-      className="grid grid-cols-1 gap-3 rounded-xl border border-line-hairline bg-surface p-4 sm:grid-cols-6"
+      className="grid grid-cols-1 gap-3 rounded-xl border border-line-hairline bg-surface p-4 sm:grid-cols-7"
     >
       <select
         name="tipo"
@@ -51,7 +51,16 @@ export function MovimientoForm() {
         step="1"
         min="0"
         required
-        placeholder="Monto"
+        placeholder="Monto total"
+        className="rounded-md border border-line-hairline px-3 py-2 text-sm sm:col-span-1"
+      />
+
+      <input
+        name="monto_iva"
+        type="number"
+        step="1"
+        min="0"
+        placeholder="IVA incluido (opcional)"
         className="rounded-md border border-line-hairline px-3 py-2 text-sm sm:col-span-1"
       />
 

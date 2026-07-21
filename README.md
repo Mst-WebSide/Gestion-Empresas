@@ -26,6 +26,14 @@ alimentos, pero sirve para cualquier PyME).
   vendidos, y evolución mensual).
 - **Capital líquido e invertido**: el panel muestra cuánto capital está
   "líquido" (ya vendido) vs. "invertido" (stock sin vender, a costo actual).
+- **IVA separado de la ganancia**: cada movimiento puede guardar el IVA
+  incluido en su monto (se completa automático al confirmar una factura). El
+  panel muestra el IVA del mes por separado y la "Ganancia" ya sale sin ese
+  IVA, para que no se confunda con utilidad real.
+- **Préstamos**: pestaña aparte para llevar las deudas con personas o
+  entidades que te prestan dinero. Guardás quién te prestó y cuánto, vas
+  registrando los pagos/abonos, la deuda restante se va reduciendo sola, y se
+  estima cuánto tiempo falta para llegar a $0 según tu ritmo de pago.
 - **Panel**: gráficos de ingresos vs. egresos por mes y totales del mes actual.
 
 ## Estructura del proyecto
@@ -39,7 +47,8 @@ app/                    -> proyecto Next.js (App Router + Supabase + Tailwind)
 
 1. Andá a tu proyecto en [supabase.com](https://supabase.com).
 2. En **SQL Editor**, ejecutá en orden los archivos de `supabase/migrations/`:
-   `0001_init.sql`, después `0002_storage.sql`, después `0003_stock_ventas.sql`.
+   `0001_init.sql`, después `0002_storage.sql`, después `0003_stock_ventas.sql`,
+   después `0004_iva_prestamos.sql`.
 3. En **Project Settings → API** copiá:
    - `Project URL`
    - `anon public key`

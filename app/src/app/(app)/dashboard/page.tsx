@@ -23,13 +23,25 @@ export default async function DashboardPage() {
 
   const rows: Movimiento[] = movimientos ?? [];
 
-  // Agrupar por mes (últimos 12 meses)
-  const buckets = new Map<string, MonthlyPoint>();
+  // Agrupar por mes (últimos 12 meses). Los montos de "ingresos"/"egresos"
+  // del gráfico se mantienen con IVA incluido (es la plata que realmente
+  // entra/sale de la cuenta), pero además acumulamos el IVA por separado
+  // para poder mostrar la ganancia real (sin IVA) y el IVA total del mes.
+  const buckets = new Map<
+    string,
+    MonthlyPoint & { ivaIngresos: number; ivaEgresos: number }
+  >();
   for (let i = 0; i < 12; i++) {
     const d = new Date(desde);
     d.setMonth(d.getMonth() + i);
     const key = `${d.getFullYear()}-${d.getMonth()}`;
-    buckets.set(key, { mes: monthLabel(d), ingresos: 0, egresos: 0 });
+    buckets.set(key, {
+      mes: monthLabel(d),
+      ingresos: 0,
+      egresos: 0,
+      ivaIngresos: 0,
+      ivaEgresos: 0,
+    });
   }
 
   for (const m of rows) {
@@ -37,11 +49,19 @@ export default async function DashboardPage() {
     const key = `${d.getFullYear()}-${d.getMonth()}`;
     const bucket = buckets.get(key);
     if (!bucket) continue;
-    if (m.tipo === "ingreso") bucket.ingresos += Number(m.monto);
-    else bucket.egresos += Number(m.monto);
+    const iva = Number(m.monto_iva ?? 0);
+    if (m.tipo === "ingreso") {
+      bucket.ingresos += Number(m.monto);
+      bucket.ivaIngresos += iva;
+    } else {
+      bucket.egresos += Number(m.monto);
+      bucket.ivaEgresos += iva;
+    }
   }
 
-  const chartData = Array.from(buckets.values());
+  const chartData = Array.from(buckets.values()).map(
+    ({ mes, ingresos, egresos }) => ({ mes, ingresos, egresos })
+  );
 
   const now = new Date();
   const mesActualKey = `${now.getFullYear()}-${now.getMonth()}`;
@@ -49,8 +69,15 @@ export default async function DashboardPage() {
     mes: "",
     ingresos: 0,
     egresos: 0,
+    ivaIngresos: 0,
+    ivaEgresos: 0,
   };
-  const gananciaMes = mesActual.ingresos - mesActual.egresos;
+  // Ganancia real = ingresos netos (sin IVA) - egresos netos (sin IVA).
+  const ingresosNeto = mesActual.ingresos - mesActual.ivaIngresos;
+  const egresosNeto = mesActual.egresos - mesActual.ivaEgresos;
+  const gananciaMes = ingresosNeto - egresosNeto;
+  // IVA a pagar al fisco: el que cobraste en ventas menos el que pagaste en compras.
+  const ivaMes = mesActual.ivaIngresos - mesActual.ivaEgresos;
 
   const { count: facturasPendientes } = await supabase
     .from("facturas")
@@ -77,11 +104,15 @@ export default async function DashboardPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <StatTile label="Facturación mes actual" value={formatCLP(mesActual.ingresos)} />
         <StatTile label="Gastos mes actual" value={formatCLP(mesActual.egresos)} />
         <StatTile
-          label="Ganancia mes actual"
+          label="IVA total mes actual"
+          value={formatCLP(ivaMes)}
+        />
+        <StatTile
+          label="Ganancia mes actual (sin IVA)"
           value={formatCLP(gananciaMes)}
           tone={gananciaMes >= 0 ? "good" : "critical"}
         />
@@ -90,6 +121,12 @@ export default async function DashboardPage() {
           value={String(facturasPendientes ?? 0)}
         />
       </div>
+
+      <p className="text-xs text-ink-muted">
+        IVA total: lo cobrado en ventas menos lo pagado en compras del mes (lo
+        que corresponde declarar/pagar, no es ganancia). Ganancia: ingresos
+        menos gastos, ya descontado el IVA.
+      </p>
 
       <p className="text-xs text-ink-muted">
         Líquido: acumulado histórico de todo lo vendido (a precio de venta).

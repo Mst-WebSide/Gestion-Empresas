@@ -9,6 +9,7 @@ const links = [
   { href: "/movimientos", label: "Movimientos" },
   { href: "/facturas", label: "Facturas" },
   { href: "/gastos-fijos", label: "Gastos fijos" },
+  { href: "/prestamos", label: "Préstamos" },
   { href: "/insumos", label: "Insumos" },
   { href: "/productos", label: "Productos y costos" },
   { href: "/produccion", label: "Producción y stock" },

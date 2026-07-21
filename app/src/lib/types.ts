@@ -155,9 +155,44 @@ export type Movimiento = {
   tipo: "ingreso" | "egreso";
   categoria: string;
   monto: number;
+  monto_iva: number;
   fecha: string;
   descripcion: string | null;
   factura_id: string | null;
+};
+
+export type Prestamo = {
+  id: string;
+  company_id: string;
+  entidad: string;
+  monto_total: number;
+  fecha: string;
+  notas: string | null;
+  activo: boolean;
+};
+
+export type PrestamoPago = {
+  id: string;
+  prestamo_id: string;
+  company_id: string;
+  monto: number;
+  fecha: string;
+  notas: string | null;
+};
+
+export type PrestamoResumen = {
+  id: string;
+  company_id: string;
+  entidad: string;
+  monto_total: number;
+  fecha: string;
+  notas: string | null;
+  activo: boolean;
+  total_pagado: number;
+  deuda_restante: number;
+  cantidad_pagos: number;
+  primer_pago: string | null;
+  ultimo_pago: string | null;
 };
 
 export type GastoFijo = {

@@ -120,6 +120,7 @@ export async function confirmarFactura(formData: FormData) {
       tipo: tipo === "venta" ? "ingreso" : "egreso",
       categoria: tipo === "venta" ? "ventas" : "compra_materia_prima",
       monto: monto_total,
+      monto_iva: monto_iva ?? 0,
       fecha,
       descripcion: proveedor_cliente
         ? `Factura ${folio ?? ""} - ${proveedor_cliente}`.trim()

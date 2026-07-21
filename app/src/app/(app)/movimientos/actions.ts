@@ -16,6 +16,7 @@ export async function crearMovimiento(formData: FormData) {
   const tipo = String(formData.get("tipo"));
   const categoria = String(formData.get("categoria") || "otro");
   const monto = Number(formData.get("monto"));
+  const monto_iva = formData.get("monto_iva") ? Number(formData.get("monto_iva")) : 0;
   const fecha = String(formData.get("fecha"));
   const descripcion = String(formData.get("descripcion") || "") || null;
 
@@ -28,6 +29,7 @@ export async function crearMovimiento(formData: FormData) {
     tipo,
     categoria,
     monto,
+    monto_iva,
     fecha,
     descripcion,
     created_by: user?.id,
